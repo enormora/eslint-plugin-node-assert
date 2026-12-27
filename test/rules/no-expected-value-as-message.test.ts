@@ -1,4 +1,5 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
+import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
 import { noExpectedValueAsMessageRule } from '../../source/rules/no-expected-value-as-message.ts';
 
 const ruleTester = new RuleTester();
@@ -13,8 +14,7 @@ ruleTester.run('no-expected-value-as-message', noExpectedValueAsMessageRule, {
         "import assert from 'node:assert/strict'; assert.ok(value, 'must be truthy');",
         'import assert from \'node:assert/strict\'; assert.ok(value, "must be truthy");',
         "import assert from 'node:assert/strict'; assert.ok(value, `must be truthy`);",
-        // eslint-disable-next-line no-template-curly-in-string -- intentional template expression in fixture source
-        "import assert from 'node:assert/strict'; assert.ok(value, `count: ${count}`);",
+        templateExpressions.interpolatedTruthinessMessage,
         "import assert from 'node:assert/strict'; assert.ok(value, message);",
         "import assert from 'node:assert/strict'; assert.ok(value, getMessage());",
         "import assert from 'node:assert/strict'; assert.ok(value, obj.message);",
@@ -96,8 +96,7 @@ ruleTester.run('no-expected-value-as-message', noExpectedValueAsMessageRule, {
         "import assert from 'node:assert/strict'; assert.throws(fn, validator);",
         "import assert from 'node:assert/strict'; assert.throws(fn, (error) => error instanceof TypeError);",
         "import assert from 'node:assert/strict'; assert.throws(fn, /pattern/, 'optional message');",
-        // eslint-disable-next-line no-template-curly-in-string -- intentional template expression in fixture source
-        "import assert from 'node:assert/strict'; assert.throws(fn, `with ${dynamic}`);",
+        templateExpressions.interpolatedThrowsMessage,
         "import assert from 'node:assert/strict'; assert.doesNotThrow(fn, Error);",
         "import assert from 'node:assert/strict'; assert.rejects(promise, Error);",
         "import assert from 'node:assert/strict'; assert.rejects(promise, /pattern/);",

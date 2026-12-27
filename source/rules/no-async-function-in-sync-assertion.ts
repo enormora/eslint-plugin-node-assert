@@ -99,10 +99,16 @@ function getNextVisitedVariableNames(
     return new Set([ ...visitedVariableNames, variableName ]);
 }
 
+type ResolveAsyncFunctionFromVariable = (
+    variable: Readonly<TSESLint.Scope.Variable>,
+    visitedVariableNames: ReadonlySet<string>
+) => AsyncFunctionNode | undefined;
+
 function resolveAsyncFunctionFromExpression(
     expression: Readonly<TSESTree.Expression>,
     variable: Readonly<TSESLint.Scope.Variable>,
-    visitedVariableNames: ReadonlySet<string>
+    visitedVariableNames: ReadonlySet<string>,
+    resolveVariable: ResolveAsyncFunctionFromVariable
 ): AsyncFunctionNode | undefined {
     const resolvedExpression = unwrapTransparentExpression(expression);
     if (isAsyncFunctionNode(resolvedExpression)) {
@@ -115,8 +121,7 @@ function resolveAsyncFunctionFromExpression(
     if (aliasedVariable === undefined) {
         return undefined;
     }
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define -- mutually recursive alias resolution
-    return resolveAsyncFunctionFromVariable(
+    return resolveVariable(
         aliasedVariable,
         getNextVisitedVariableNames(visitedVariableNames, resolvedExpression.name)
     );
@@ -133,7 +138,8 @@ function getAsyncFunctionDeclaration(
 function resolveAsyncFunctionFromDefinition(
     definition: Readonly<TSESLint.Scope.Definition>,
     variable: Readonly<TSESLint.Scope.Variable>,
-    visitedVariableNames: ReadonlySet<string>
+    visitedVariableNames: ReadonlySet<string>,
+    resolveVariable: ResolveAsyncFunctionFromVariable
 ): AsyncFunctionNode | undefined {
     const asyncFunctionDeclaration = getAsyncFunctionDeclaration(definition);
     if (asyncFunctionDeclaration !== undefined) {
@@ -143,7 +149,7 @@ function resolveAsyncFunctionFromDefinition(
     if (variableDeclarator?.init === null || variableDeclarator?.init === undefined) {
         return undefined;
     }
-    return resolveAsyncFunctionFromExpression(variableDeclarator.init, variable, visitedVariableNames);
+    return resolveAsyncFunctionFromExpression(variableDeclarator.init, variable, visitedVariableNames, resolveVariable);
 }
 
 function resolveAsyncFunctionFromVariable(
@@ -153,7 +159,12 @@ function resolveAsyncFunctionFromVariable(
     return variable
         .defs
         .map(function (definition) {
-            return resolveAsyncFunctionFromDefinition(definition, variable, visitedVariableNames);
+            return resolveAsyncFunctionFromDefinition(
+                definition,
+                variable,
+                visitedVariableNames,
+                resolveAsyncFunctionFromVariable
+            );
         })
         .find(function (asyncFunctionNode) {
             return asyncFunctionNode !== undefined;

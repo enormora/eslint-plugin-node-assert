@@ -20,9 +20,9 @@ const TWO_ARGUMENT_METHOD_NAMES = [
     'doesNotMatch'
 ] as const;
 
-/* eslint-disable @typescript-eslint/consistent-type-definitions, @typescript-eslint/no-use-before-define, perfectionist/sort-union-types -- internal constant-evaluator helpers rely on recursive readonly shapes and mutual recursion */
-type OneArgumentMethodName = (typeof ONE_ARGUMENT_METHOD_NAMES)[number];
-type TwoArgumentMethodName = (typeof TWO_ARGUMENT_METHOD_NAMES)[number];
+/* eslint-disable @typescript-eslint/consistent-type-definitions, perfectionist/sort-union-types -- internal constant-evaluator helpers rely on recursive readonly shapes and mutual recursion */
+type OneArgumentMethodName = typeof ONE_ARGUMENT_METHOD_NAMES[number];
+type TwoArgumentMethodName = typeof TWO_ARGUMENT_METHOD_NAMES[number];
 type CoveredMethodName = OneArgumentMethodName | TwoArgumentMethodName;
 type ConstantScalarValue = bigint | boolean | null | number | RegExp | string | undefined;
 type ConstantArrayValue = readonly ConstantValue[];
@@ -309,7 +309,7 @@ function assertionAlwaysPasses(assertionArguments: Readonly<ConstantExpressionAr
         return false;
     }
 }
-/* eslint-enable @typescript-eslint/consistent-type-definitions, @typescript-eslint/no-use-before-define, perfectionist/sort-union-types -- end internal constant-evaluator helper exemptions */
+/* eslint-enable @typescript-eslint/consistent-type-definitions, perfectionist/sort-union-types -- end internal constant-evaluator helper exemptions */
 
 export const noUselessAssertionRule = createRule({
     name: 'no-useless-assertion',

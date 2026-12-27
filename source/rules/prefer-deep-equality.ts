@@ -73,6 +73,14 @@ function buildFix(callee: Readonly<TSESTree.Expression>, deepMethodName: string)
     return buildPropertyReplacementFix(callee, deepMethodName);
 }
 
+function comparesObjectOrArrayLiteral(node: Readonly<TSESTree.CallExpression>): boolean {
+    const equality = getEqualityArguments(node.arguments);
+    if (equality === undefined) {
+        return false;
+    }
+    return isObjectOrArrayLiteral(equality.actualArg) || isObjectOrArrayLiteral(equality.expectedArg);
+}
+
 export const preferDeepEqualityRule = createRule({
     name: 'prefer-deep-equality',
     meta: {
@@ -111,14 +119,6 @@ export const preferDeepEqualityRule = createRule({
                 data: { shallowMethodName, deepMethodName },
                 fix: buildFix(node.callee, deepMethodName)
             });
-        }
-
-        function comparesObjectOrArrayLiteral(node: Readonly<TSESTree.CallExpression>): boolean {
-            const equality = getEqualityArguments(node.arguments);
-            if (equality === undefined) {
-                return false;
-            }
-            return isObjectOrArrayLiteral(equality.actualArg) || isObjectOrArrayLiteral(equality.expectedArg);
         }
 
         function handleCall(node: Readonly<TSESTree.CallExpression>): void {

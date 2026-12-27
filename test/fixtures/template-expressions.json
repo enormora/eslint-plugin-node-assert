@@ -1,0 +1,8 @@
+{
+    "interpolatedExpression": "`hi ${name}`",
+    "interpolatedActual": "import assert from 'node:assert/strict'; assert.strictEqual(`hi ${name}`, message);",
+    "interpolatedThrowsMessage": "import assert from 'node:assert/strict'; assert.throws(fn, `with ${dynamic}`);",
+    "interpolatedTruthinessMessage": "import assert from 'node:assert/strict'; assert.ok(value, `count: ${count}`);",
+    "interpolatedEqualityMessage": "import assert from 'node:assert/strict'; assert.strictEqual(actual, expected, `mismatch: ${detail}`);",
+    "interpolatedRequiredTruthinessMessage": "import assert from 'node:assert/strict'; assert.ok(value, `count: ${count}`);"
+}

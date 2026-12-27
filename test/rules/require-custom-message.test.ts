@@ -1,4 +1,5 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
+import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
 import { requireCustomMessageRule } from '../../source/rules/require-custom-message.ts';
 
 const ruleTester = new RuleTester();
@@ -9,8 +10,7 @@ ruleTester.run('require-custom-message', requireCustomMessageRule, {
         "import assert from 'node:assert/strict'; assert.ok(value, 'must be truthy');",
         'import assert from \'node:assert/strict\'; assert.ok(value, "must be truthy");',
         "import assert from 'node:assert/strict'; assert.ok(value, `must be truthy`);",
-        // eslint-disable-next-line no-template-curly-in-string -- intentional template expression in fixture source
-        "import assert from 'node:assert/strict'; assert.ok(value, `count: ${count}`);",
+        templateExpressions.interpolatedRequiredTruthinessMessage,
 
         // assert.ok with various non-constant expressions
         "import assert from 'node:assert/strict'; assert.ok(value, message);",
@@ -60,8 +60,7 @@ ruleTester.run('require-custom-message', requireCustomMessageRule, {
         // Comparison methods with a non-string message expression
         "import assert from 'node:assert/strict'; assert.strictEqual(actual, expected, message);",
         "import assert from 'node:assert/strict'; assert.strictEqual(actual, expected, getMessage());",
-        // eslint-disable-next-line no-template-curly-in-string -- intentional template expression in fixture source
-        "import assert from 'node:assert/strict'; assert.strictEqual(actual, expected, `mismatch: ${detail}`);",
+        templateExpressions.interpolatedEqualityMessage,
         "import assert from 'node:assert/strict'; assert.strictEqual(actual, expected, new Error('boom'));",
 
         // Three-argument throws / rejects with a message in the third slot

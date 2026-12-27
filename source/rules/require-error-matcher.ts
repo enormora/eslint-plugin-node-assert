@@ -109,18 +109,57 @@ const ruleSchema: JSONSchema4[] = [
     }
 ];
 
-function checkAssertionCall(runtime: RuleRuntime, node: Readonly<TSESTree.CallExpression>): void {
-    const resolvedMatcherCheck = getResolvedMatcherCheck(runtime, node);
-    if (
-        skipResolvedMatcherCheck(runtime, node, resolvedMatcherCheck) ||
-        reportDisallowedMatcherCheck(runtime, resolvedMatcherCheck)
-    ) {
+function getMethodCallMatcherCheck(
+    callArguments: readonly TSESTree.CallExpressionArgument[],
+    methodName: string,
+    scope: TSESLint.Scope.Scope
+): ResolvedMatcherCheck {
+    const secondArgument = getSecondArgument(callArguments);
+    if (secondArgument === undefined) {
+        return { checkKind: 'missing', methodName };
+    }
+    if (isConstantString(secondArgument)) {
+        return { checkKind: 'string', methodName, node: secondArgument };
+    }
+    const matcherClassification = resolveMatcherClassification(secondArgument, scope);
+    if (matcherClassification === undefined) {
+        return { checkKind: 'skip' };
+    }
+    return {
+        checkKind: 'matcher',
+        matcherClassification,
+        methodName,
+        secondArgument
+    };
+}
+
+function getResolvedMatcherCheck(runtime: RuleRuntime, node: Readonly<TSESTree.CallExpression>): ResolvedMatcherCheck {
+    const scope = runtime.sourceCode.getScope(node);
+    const resolvedMethodCall = runtime.tracker.resolveMethodCall(node.callee, scope);
+    if (resolvedMethodCall === undefined) {
+        return { checkKind: 'skip' };
+    }
+    return getMethodCallMatcherCheck(node.arguments, resolvedMethodCall.methodName, scope);
+}
+
+function reportNonMatcherCheck(
+    runtime: RuleRuntime,
+    node: Readonly<TSESTree.CallExpression>,
+    resolvedMatcherCheck: MissingMatcherCheck | StringMatcherCheck
+): void {
+    if (resolvedMatcherCheck.checkKind === 'missing') {
+        runtime.context.report({
+            messageId: 'missing-error-matcher',
+            node,
+            data: { methodName: resolvedMatcherCheck.methodName }
+        });
         return;
     }
-    const matcherObjectExpression = getMatcherObjectExpression(resolvedMatcherCheck.matcherClassification);
-    if (matcherObjectExpression !== undefined) {
-        checkObjectMatcherRequirements(runtime.context, runtime.objectMatcherRequirements, matcherObjectExpression);
-    }
+    runtime.context.report({
+        messageId: 'string-as-error-matcher',
+        node: resolvedMatcherCheck.node,
+        data: { methodName: resolvedMatcherCheck.methodName }
+    });
 }
 
 function skipResolvedMatcherCheck(
@@ -154,59 +193,6 @@ function reportDisallowedMatcherCheck(
         }
     });
     return true;
-}
-
-function reportNonMatcherCheck(
-    runtime: RuleRuntime,
-    node: Readonly<TSESTree.CallExpression>,
-    resolvedMatcherCheck: MissingMatcherCheck | StringMatcherCheck
-): void {
-    if (resolvedMatcherCheck.checkKind === 'missing') {
-        runtime.context.report({
-            messageId: 'missing-error-matcher',
-            node,
-            data: { methodName: resolvedMatcherCheck.methodName }
-        });
-        return;
-    }
-    runtime.context.report({
-        messageId: 'string-as-error-matcher',
-        node: resolvedMatcherCheck.node,
-        data: { methodName: resolvedMatcherCheck.methodName }
-    });
-}
-
-function getResolvedMatcherCheck(runtime: RuleRuntime, node: Readonly<TSESTree.CallExpression>): ResolvedMatcherCheck {
-    const scope = runtime.sourceCode.getScope(node);
-    const resolvedMethodCall = runtime.tracker.resolveMethodCall(node.callee, scope);
-    if (resolvedMethodCall === undefined) {
-        return { checkKind: 'skip' };
-    }
-    return getMethodCallMatcherCheck(node.arguments, resolvedMethodCall.methodName, scope);
-}
-
-function getMethodCallMatcherCheck(
-    callArguments: readonly TSESTree.CallExpressionArgument[],
-    methodName: string,
-    scope: TSESLint.Scope.Scope
-): ResolvedMatcherCheck {
-    const secondArgument = getSecondArgument(callArguments);
-    if (secondArgument === undefined) {
-        return { checkKind: 'missing', methodName };
-    }
-    if (isConstantString(secondArgument)) {
-        return { checkKind: 'string', methodName, node: secondArgument };
-    }
-    const matcherClassification = resolveMatcherClassification(secondArgument, scope);
-    if (matcherClassification === undefined) {
-        return { checkKind: 'skip' };
-    }
-    return {
-        checkKind: 'matcher',
-        matcherClassification,
-        methodName,
-        secondArgument
-    };
 }
 
 function getMatcherObjectExpression(
@@ -252,6 +238,20 @@ function checkObjectMatcherRequirements(
             allowedPropertyDescription: objectMatcherRequirements.propertyNamesWithAtLeastOneRequirement.join(', ')
         }
     });
+}
+
+function checkAssertionCall(runtime: RuleRuntime, node: Readonly<TSESTree.CallExpression>): void {
+    const resolvedMatcherCheck = getResolvedMatcherCheck(runtime, node);
+    if (
+        skipResolvedMatcherCheck(runtime, node, resolvedMatcherCheck) ||
+        reportDisallowedMatcherCheck(runtime, resolvedMatcherCheck)
+    ) {
+        return;
+    }
+    const matcherObjectExpression = getMatcherObjectExpression(resolvedMatcherCheck.matcherClassification);
+    if (matcherObjectExpression !== undefined) {
+        checkObjectMatcherRequirements(runtime.context, runtime.objectMatcherRequirements, matcherObjectExpression);
+    }
 }
 
 export const requireErrorMatcherRule = createRule<RequireErrorMatcherOptions, RuleMessageId>({

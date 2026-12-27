@@ -82,6 +82,10 @@ function resolveCallsIn<TMeta = null>(
     return calls;
 }
 
+function resolveStrictnessReExport(propertyName: string): boolean | undefined {
+    return propertyName === 'strict' ? true : undefined;
+}
+
 suite('createAssertBindingTracker()', function () {
     suite('default and namespace imports', function () {
         test('resolves member calls on a default import', function () {
@@ -263,14 +267,10 @@ suite('createAssertBindingTracker()', function () {
     });
 
     suite('resolveNamespaceProperty hook', function () {
-        function resolveStrictReExport(propertyName: string): boolean | undefined {
-            return propertyName === 'strict' ? true : undefined;
-        }
-
         test('registers a re-exported namespace through a named import', function () {
             const calls = resolveCallsIn<boolean>("import { strict } from 'node:assert'; strict.strictEqual(1, 2);", {
                 classifyModule: classifyStrictness,
-                resolveNamespaceProperty: resolveStrictReExport
+                resolveNamespaceProperty: resolveStrictnessReExport
             });
             const [ firstCall ] = calls;
             if (firstCall === undefined) {
@@ -285,7 +285,7 @@ suite('createAssertBindingTracker()', function () {
         test('registers a re-exported namespace through const destructuring', function () {
             const calls = resolveCallsIn<boolean>(
                 "import assert from 'node:assert'; const { strict } = assert; strict.strictEqual(1, 2);",
-                { classifyModule: classifyStrictness, resolveNamespaceProperty: resolveStrictReExport }
+                { classifyModule: classifyStrictness, resolveNamespaceProperty: resolveStrictnessReExport }
             );
             assert.strictEqual(calls.at(-1)?.resolvedMethod, 'strictEqual');
             assert.strictEqual(calls.at(-1)?.meta, true);
@@ -294,7 +294,7 @@ suite('createAssertBindingTracker()', function () {
         test('registers a renamed re-exported namespace through const destructuring', function () {
             const calls = resolveCallsIn<boolean>(
                 "import assert from 'node:assert'; const { strict: s } = assert; s.strictEqual(1, 2);",
-                { classifyModule: classifyStrictness, resolveNamespaceProperty: resolveStrictReExport }
+                { classifyModule: classifyStrictness, resolveNamespaceProperty: resolveStrictnessReExport }
             );
             assert.strictEqual(calls.at(-1)?.resolvedMethod, 'strictEqual');
             assert.strictEqual(calls.at(-1)?.meta, true);
@@ -303,7 +303,7 @@ suite('createAssertBindingTracker()', function () {
         test('does not register a re-export when the hook returns undefined', function () {
             const calls = resolveCallsIn<boolean>(
                 "import assert from 'node:assert'; const { something } = assert; something.strictEqual(1, 2);",
-                { classifyModule: classifyStrictness, resolveNamespaceProperty: resolveStrictReExport }
+                { classifyModule: classifyStrictness, resolveNamespaceProperty: resolveStrictnessReExport }
             );
             assert.strictEqual(calls.at(-1)?.resolvedMethod, undefined);
         });
