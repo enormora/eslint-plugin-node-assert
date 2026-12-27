@@ -93,7 +93,7 @@ export function resolvePublishSettingsForEnvironment(environmentVariables) {
 export async function buildConfiguration() {
     const packageJsonContent = await fs.readFile(path.join(projectFolder, 'package.json'), { encoding: 'utf8' });
     const packageJson = JSON.parse(packageJsonContent);
-    // eslint-disable-next-line node/no-process-env -- Packtory config maps publish auth and provenance from process env.
+
     const environmentVariables = process.env;
     const registrySettings = resolveRegistrySettingsForEnvironment(environmentVariables);
     const publishSettings = resolvePublishSettingsForEnvironment(environmentVariables);

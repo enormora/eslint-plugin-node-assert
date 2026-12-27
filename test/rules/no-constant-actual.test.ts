@@ -1,4 +1,5 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
+import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
 import { noConstantActualRule } from '../../source/rules/no-constant-actual.ts';
 
 const ruleTester = new RuleTester();
@@ -45,8 +46,7 @@ ruleTester.run('no-constant-actual', noConstantActualRule, {
         "import assert from 'node:assert/strict'; assert.strictEqual(obj.actual, obj.expected);",
 
         // Actual side has dynamic content (so it is non-constant): do not report
-        // eslint-disable-next-line no-template-curly-in-string -- intentional template expression in fixture source
-        "import assert from 'node:assert/strict'; assert.strictEqual(`hi ${name}`, message);",
+        templateExpressions.interpolatedActual,
         "import assert from 'node:assert/strict'; assert.strictEqual(typeof actualThing, 'string');",
         "import assert from 'node:assert/strict'; assert.strictEqual(Symbol('x'), value);",
         "import assert from 'node:assert/strict'; assert.strictEqual(new Date(), value);",

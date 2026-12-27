@@ -1,7 +1,7 @@
 import { baseConfig } from '@enormora/eslint-config-base';
 import { createEslintPluginConfig } from '@enormora/eslint-config-eslint-plugin';
 import { mochaNodeAssertConfig } from '@enormora/eslint-config-mocha-node-assert';
-import { nodeConfig } from '@enormora/eslint-config-node';
+import { nodeConfig, nodeEntryPointFileConfig } from '@enormora/eslint-config-node';
 import { typescriptConfig } from '@enormora/eslint-config-typescript';
 
 const codeFilePatterns = [ '**/*.{js,ts}' ];
@@ -19,6 +19,10 @@ export default [
     {
         ...nodeConfig,
         files: codeFilePatterns
+    },
+    {
+        ...nodeEntryPointFileConfig,
+        files: [ 'packtory.config.js' ]
     },
     {
         ...typescriptConfig,
@@ -84,7 +88,6 @@ export default [
     {
         files: [ 'source/rules/require-error-matcher.ts', 'source/rules/require-error-matcher-support.ts' ],
         rules: {
-            '@typescript-eslint/no-use-before-define': 'off',
             'functional/prefer-immutable-types': 'off'
         }
     }

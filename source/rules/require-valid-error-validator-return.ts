@@ -151,7 +151,6 @@ function isTruthyConstantValue(value: unknown): boolean {
     );
 }
 
-/* eslint-disable @typescript-eslint/no-use-before-define -- recursive constant-evaluation helpers reference the public evaluator */
 function evaluateTemplateLiteral(node: Readonly<TSESTree.TemplateLiteral>): ConstantEvaluation {
     return node.expressions.length === 0
         ? knownConstant(node.quasis[0]?.value.cooked ?? node.quasis[0]?.value.raw ?? '')
@@ -168,25 +167,33 @@ function evaluateIdentifier(node: Readonly<TSESTree.Identifier>): ConstantEvalua
     return node.name === 'undefined' ? knownConstant(undefined) : unknownConstant();
 }
 
-function evaluateArrayExpression(node: Readonly<TSESTree.ArrayExpression>): ConstantEvaluation {
+type EvaluateConstantExpression = (node: Readonly<TSESTree.Expression>) => ConstantEvaluation;
+
+function evaluateArrayExpression(
+    node: Readonly<TSESTree.ArrayExpression>,
+    evaluateElement: EvaluateConstantExpression
+): ConstantEvaluation {
     return node.elements.every(function (element) {
             return (
                 element !== null &&
                 element.type !== AST_NODE_TYPES.SpreadElement &&
-                evaluateConstantExpression(element).known
+                evaluateElement(element).known
             );
         })
         ? knownConstant([])
         : unknownConstant();
 }
 
-function evaluateObjectExpression(node: Readonly<TSESTree.ObjectExpression>): ConstantEvaluation {
+function evaluateObjectExpression(
+    node: Readonly<TSESTree.ObjectExpression>,
+    evaluatePropertyValue: EvaluateConstantExpression
+): ConstantEvaluation {
     return node.properties.every(function (property) {
             return (
                 property.type === AST_NODE_TYPES.Property &&
                 !property.computed &&
                 isExpressionNode(property.value) &&
-                evaluateConstantExpression(property.value).known
+                evaluatePropertyValue(property.value).known
             );
         })
         ? knownConstant({})
@@ -222,10 +229,13 @@ function evaluateConstantExpression(node: Readonly<TSESTree.Expression>): Consta
     if (node.type === AST_NODE_TYPES.Literal) {
         return knownConstant(node.value);
     }
-    return evaluateNonLiteralConstantExpression(node);
+    return evaluateNonLiteralConstantExpression(node, evaluateConstantExpression);
 }
 
-function evaluateNonLiteralConstantExpression(node: Readonly<TSESTree.Expression>): ConstantEvaluation {
+function evaluateNonLiteralConstantExpression(
+    node: Readonly<TSESTree.Expression>,
+    evaluateNestedExpression: EvaluateConstantExpression
+): ConstantEvaluation {
     if (node.type === AST_NODE_TYPES.TemplateLiteral) {
         return evaluateTemplateLiteral(node);
     }
@@ -233,14 +243,13 @@ function evaluateNonLiteralConstantExpression(node: Readonly<TSESTree.Expression
         return evaluateIdentifier(node);
     }
     if (node.type === AST_NODE_TYPES.ArrayExpression) {
-        return evaluateArrayExpression(node);
+        return evaluateArrayExpression(node, evaluateNestedExpression);
     }
     if (node.type === AST_NODE_TYPES.ObjectExpression) {
-        return evaluateObjectExpression(node);
+        return evaluateObjectExpression(node, evaluateNestedExpression);
     }
     return node.type === AST_NODE_TYPES.UnaryExpression ? evaluateUnaryExpression(node) : unknownConstant();
 }
-/* eslint-enable @typescript-eslint/no-use-before-define -- recursive constant-evaluation helper exemption ends here */
 
 function analyzeReturnExpression(
     expression: Readonly<TSESTree.Expression>,
@@ -290,7 +299,6 @@ function isContinuingStatement(statement: Readonly<TSESTree.Statement>): boolean
     return continuingStatementTypes.has(statement.type);
 }
 
-/* eslint-disable @typescript-eslint/no-use-before-define -- these small helpers are intentionally mutually recursive */
 function analyzeStatements(
     statements: readonly TSESTree.Statement[],
     resolveAssertCall: (node: Readonly<TSESTree.CallExpression>) => boolean
@@ -357,7 +365,6 @@ function analyzeStatement(
     }
     return isContinuingStatement(statement) ? continues : unknown;
 }
-/* eslint-enable @typescript-eslint/no-use-before-define -- flow-analysis helper recursion ends here */
 
 function analyzeValidatorFunction(
     validatorFunction: Readonly<TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression>,

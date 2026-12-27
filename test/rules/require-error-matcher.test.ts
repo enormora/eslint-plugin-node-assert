@@ -2,8 +2,8 @@ import { RuleTester } from '@typescript-eslint/rule-tester';
 import { requireErrorMatcherRule } from '../../source/rules/require-error-matcher.ts';
 
 const ruleTester = new RuleTester();
-const requiredMessagePropertyDescription = String.raw`property "message"`;
-const requiredNamePropertyDescription = String.raw`property "name"`;
+const requiredMessagePropertyDescription = 'property "message"';
+const requiredNamePropertyDescription = 'property "name"';
 
 ruleTester.run('require-error-matcher', requireErrorMatcherRule, {
     valid: [

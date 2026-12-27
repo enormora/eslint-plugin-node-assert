@@ -2,6 +2,7 @@ import assert from 'node:assert';
 import { suite, test } from 'mocha';
 import type { Rule } from 'eslint';
 import type { TSESTree } from '@typescript-eslint/utils';
+import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
 import { isConstant } from '../../source/ast/is-constant.ts';
 import { expectNoLintFailure, runProbeRule } from '../helpers/linter-runner.ts';
 
@@ -9,9 +10,12 @@ function evaluate(expressionSource: string): boolean {
     const observations: boolean[] = [];
     const code = `(${expressionSource});`;
     const probeRule: Rule.RuleModule = {
-        create() {
+        create(context) {
             return {
                 ExpressionStatement(node) {
+                    if (context.sourceCode.getAncestors(node).length !== 1) {
+                        return;
+                    }
                     const { expression } = node as unknown as TSESTree.ExpressionStatement;
                     observations.push(isConstant(expression));
                 }
@@ -55,8 +59,7 @@ const CONSTANT_SAMPLES: readonly string[] = [
     "{ 'string-key': 1 }"
 ];
 
-// eslint-disable-next-line no-template-curly-in-string -- intentional template expression in fixture source
-const TEMPLATE_WITH_EXPRESSION = '`hi ${name}`';
+const TEMPLATE_WITH_EXPRESSION = templateExpressions.interpolatedExpression;
 
 const NON_CONSTANT_SAMPLES: readonly string[] = [
     'foo',
