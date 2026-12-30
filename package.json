@@ -9,7 +9,7 @@
         "url": "git+https://github.com/enormora/eslint-plugin-node-assert.git"
     },
     "license": "MIT",
-    "exports": "./target/build/source/all-rules.js",
+    "exports": "./target/build/source/entry-point.js",
     "files": [
         "target/build/source/**/*.js"
     ],

@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { suite, test } from 'mocha';
-import plugin from '../../source/all-rules.ts';
+import plugin from '../../source/entry-point.ts';
 
 const RULE_DOCUMENTATION_URL_PREFIX = 'https://github.com/enormora/eslint-plugin-node-assert/blob/main/docs/rules/';
 

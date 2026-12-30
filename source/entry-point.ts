@@ -1,4 +1,3 @@
-/* eslint-disable import/max-dependencies -- central rule barrel intentionally aggregates every rule */
 import type { ESLint } from 'eslint';
 import { consistentImportRule } from './rules/consistent-import.ts';
 import { noAsyncFunctionInSyncAssertionRule } from './rules/no-async-function-in-sync-assertion.ts';

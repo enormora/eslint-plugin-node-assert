@@ -22,7 +22,7 @@ export default [
     },
     {
         ...nodeEntryPointFileConfig,
-        files: [ 'packtory.config.js' ]
+        files: [ 'packtory.config.js', 'source/entry-point.ts' ]
     },
     {
         ...typescriptConfig,
@@ -44,7 +44,7 @@ export default [
         }
     },
     {
-        files: [ 'eslint.config.js', 'source/all-rules.ts' ],
+        files: [ 'eslint.config.js', 'source/entry-point.ts' ],
         rules: {
             'import/no-default-export': 'off'
         }
