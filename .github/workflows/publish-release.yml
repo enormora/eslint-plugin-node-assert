@@ -20,7 +20,7 @@ concurrency:
 jobs:
     continuous-integration:
         name: Continuous integration
-        uses: ./.github/workflows/main.yml
+        uses: $/.github/workflows/main.yml
         permissions:
             contents: read # required to check out the workflow source
             pull-requests: read # required to read release PR files and metadata
@@ -40,13 +40,13 @@ jobs:
             release_commit_sha: ${{ steps.authorize-publish.outputs.release_commit_sha }}
             release_pull_request_number: ${{ steps.authorize-publish.outputs.release_pull_request_number }}
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ github.sha }}
                   fetch-depth: 0
                   persist-credentials: false
             - name: Use Node.js
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              uses: actions/setup-node@v7.2.0
               with:
                   node-version: 26.x
             - name: Install release workflow dependencies
@@ -91,14 +91,14 @@ jobs:
             contents: write # required to create package tags and GitHub Releases
             id-token: write # required by npm Trusted Publishing to mint the OIDC token
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ needs.authorize-release-publish.outputs.publish_commit_sha }}
                   fetch-depth: 0
                   path: target/release-source
                   persist-credentials: false
             - name: Use Node.js
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              uses: actions/setup-node@v7.2.0
               with:
                   node-version: 26.x
             - name: Install release dependencies
@@ -170,7 +170,7 @@ jobs:
             needs.authorize-release-publish.result != 'cancelled' &&
             needs.publish-release.result != 'failure' &&
             needs.publish-release.result != 'cancelled'
-        uses: ./.github/workflows/release.yml
+        uses: $/.github/workflows/release.yml
         permissions:
             actions: write # required to dispatch release PR CI and delete gated PR runs
             contents: write # required to create or update the release branch
