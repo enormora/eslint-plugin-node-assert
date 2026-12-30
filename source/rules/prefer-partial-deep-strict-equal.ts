@@ -6,7 +6,6 @@ import { createRule } from './create-rule.ts';
 const ELIGIBLE_METHODS: ReadonlySet<string> = new Set([ 'strictEqual', 'deepStrictEqual' ]);
 
 const ARGS_WITHOUT_MESSAGE = 2;
-const MIN_RUN_LENGTH = 2;
 
 type RunCandidate = {
     readonly rootName: string;
@@ -63,46 +62,20 @@ function getActualMemberExpression(
     return isPlainMemberExpression(actual) ? actual : undefined;
 }
 
-function shouldBreakRun(current: readonly RunCandidate[], candidate: RunCandidate | undefined): boolean {
-    if (candidate === undefined) {
-        return true;
-    }
-    const head = current[0];
-    return head !== undefined && head.rootName !== candidate.rootName;
+function findRepeatedAssertions(candidates: readonly (RunCandidate | undefined)[]): readonly RunCandidate[] {
+    return candidates.flatMap(function findRunStart(candidate, index) {
+        const startsRun = candidate !== undefined && candidate.rootName !== candidates[index - 1]?.rootName;
+        return startsRun && candidate.rootName === candidates[index + 1]?.rootName ? [ candidate ] : [];
+    });
 }
-
-/* eslint-disable max-statements -- the grouping reducer reads more clearly as a single pass than artificially split */
-function groupConsecutiveCandidates(
-    candidates: readonly (RunCandidate | undefined)[]
-): readonly (readonly RunCandidate[])[] {
-    const groups: RunCandidate[][] = [];
-    let current: RunCandidate[] = [];
-    for (const candidate of candidates) {
-        if (shouldBreakRun(current, candidate)) {
-            if (current.length > 0) {
-                groups.push(current);
-            }
-            current = [];
-        }
-        if (candidate !== undefined) {
-            current.push(candidate);
-        }
-    }
-    if (current.length > 0) {
-        groups.push(current);
-    }
-    return groups;
-}
-/* eslint-enable max-statements -- re-enable for the rest of the file */
 
 export const preferPartialDeepStrictEqualRule = createRule({
     name: 'prefer-partial-deep-strict-equal',
     meta: {
         type: 'suggestion',
         docs: {
-            description:
-                // eslint-disable-next-line @stylistic/max-len -- the description renders as a single sentence in the generated rules table
-                'Prefer a single `partialDeepStrictEqual` over multiple consecutive equality assertions on properties of the same object',
+            description: 'Prefer a single `partialDeepStrictEqual` over multiple consecutive equality assertions ' +
+                'on properties of the same object',
             recommended: false,
             url: 'https://github.com/enormora/eslint-plugin-node-assert/blob/main/docs/rules/prefer-partial-deep-strict-equal.md'
         },
@@ -146,23 +119,14 @@ export const preferPartialDeepStrictEqualRule = createRule({
             return resolveCandidate(call, root.name);
         }
 
-        function reportRun(group: readonly RunCandidate[]): void {
-            const head = group[0];
-            if (head === undefined || group.length < MIN_RUN_LENGTH) {
-                return;
-            }
-            context.report({
-                messageId: 'prefer-partial-deep-strict-equal',
-                node: head.call,
-                data: { rootName: head.rootName }
-            });
-        }
-
         function visitNodeList(nodes: readonly Readonly<TSESTree.Node>[]): void {
             const candidates = nodes.map(classifyNode);
-            const groups = groupConsecutiveCandidates(candidates);
-            for (const group of groups) {
-                reportRun(group);
+            for (const candidate of findRepeatedAssertions(candidates)) {
+                context.report({
+                    messageId: 'prefer-partial-deep-strict-equal',
+                    node: candidate.call,
+                    data: { rootName: candidate.rootName }
+                });
             }
         }
 

@@ -1,4 +1,3 @@
-/* eslint-disable complexity -- this rule performs explicit style branching for readability */
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import { createRule } from './create-rule.ts';
 
@@ -21,12 +20,24 @@ function includesStrictNamedImport(specifiers: readonly TSESTree.ImportClause[])
     });
 }
 
-function isBaseModuleSpecifier(moduleSpecifier: unknown): moduleSpecifier is string {
-    return typeof moduleSpecifier === 'string' && BASE_MODULE_SPECIFIERS.has(moduleSpecifier);
+function getAssertModuleStyle(moduleSpecifier: unknown): 'base' | 'strict-module' | null {
+    if (typeof moduleSpecifier !== 'string') {
+        return null;
+    }
+    if (BASE_MODULE_SPECIFIERS.has(moduleSpecifier)) {
+        return 'base';
+    }
+    return STRICT_MODULE_SPECIFIERS.has(moduleSpecifier) ? 'strict-module' : null;
 }
 
-function isStrictModuleSpecifier(moduleSpecifier: unknown): moduleSpecifier is string {
-    return typeof moduleSpecifier === 'string' && STRICT_MODULE_SPECIFIERS.has(moduleSpecifier);
+function matchesImportStyle(node: Readonly<TSESTree.ImportDeclaration>, style: ConsistentImportStyle): boolean {
+    const moduleStyle = getAssertModuleStyle(node.source.value);
+    if (moduleStyle === null) {
+        return true;
+    }
+    const expectedModuleStyle = style === 'strict-export' ? 'base' : style;
+    return moduleStyle === expectedModuleStyle &&
+        (moduleStyle === 'strict-module' || includesStrictNamedImport(node.specifiers) === (style === 'strict-export'));
 }
 
 export const consistentImportRule = createRule<ConsistentImportOptions, 'consistent-import'>({
@@ -58,27 +69,13 @@ export const consistentImportRule = createRule<ConsistentImportOptions, 'consist
     },
     create(context, options) {
         const configuredStyle = options[0].style ?? 'strict-module';
-        function isInvalidImport(node: Readonly<TSESTree.ImportDeclaration>): boolean {
-            const moduleSpecifier = node.source.value;
-            if (!isBaseModuleSpecifier(moduleSpecifier) && !isStrictModuleSpecifier(moduleSpecifier)) {
-                return false;
-            }
-            if (configuredStyle === 'base') {
-                return !isBaseModuleSpecifier(moduleSpecifier) || includesStrictNamedImport(node.specifiers);
-            }
-            if (configuredStyle === 'strict-module') {
-                return !isStrictModuleSpecifier(moduleSpecifier);
-            }
-            return !isBaseModuleSpecifier(moduleSpecifier) || !includesStrictNamedImport(node.specifiers);
-        }
 
         return {
             ImportDeclaration(node) {
-                if (isInvalidImport(node)) {
+                if (!matchesImportStyle(node, configuredStyle)) {
                     context.report({ messageId: 'consistent-import', node });
                 }
             }
         };
     }
 });
-/* eslint-enable complexity -- re-enable for the rest of the codebase */
