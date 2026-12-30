@@ -7,8 +7,8 @@ const sourcesFolder = path.join(projectFolder, 'target/build/source');
 
 const packageRoots = {
     main: {
-        javaScript: 'all-rules.js',
-        declarationFile: 'all-rules.d.ts'
+        javaScript: 'entry-point.js',
+        declarationFile: 'entry-point.d.ts'
     }
 };
 

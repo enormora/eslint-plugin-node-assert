@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 import strictAssert from 'node:assert/strict';
+import { types } from 'node:util';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import { isConstant } from '../ast/is-constant.ts';
 import { createAssertBindingTracker, NOT_ASSERT_MODULE } from '../node-assert/method-tracker.ts';
@@ -34,13 +35,27 @@ type ExpressionPair = {
     readonly firstArgument: TSESTree.Expression;
     readonly secondArgument: TSESTree.Expression;
 };
-type RuntimeAssertModule = Pick<typeof assert, CoveredMethodName>;
+type PatternAssertionName = Extract<TwoArgumentMethodName, 'match' | 'doesNotMatch'>;
+type ComparisonAssertionName = Exclude<TwoArgumentMethodName, PatternAssertionName>;
+type RuntimeAssertModule =
+    Readonly<Record<ComparisonAssertionName, (actual: unknown, expected: unknown) => void>> &
+    Readonly<Record<OneArgumentMethodName, (value: unknown) => void>> &
+    Readonly<Record<PatternAssertionName, (actual: string, expected: RegExp) => void>>;
 
-type ConstantExpressionArguments = {
-    readonly methodName: CoveredMethodName;
+type OneArgumentAssertion = {
+    readonly arity: 'one';
+    readonly methodName: OneArgumentMethodName;
     readonly strictness: boolean;
-    readonly values: readonly ConstantValue[];
+    readonly value: ConstantValue;
 };
+type TwoArgumentAssertion = {
+    readonly actual: ConstantValue;
+    readonly arity: 'two';
+    readonly expected: ConstantValue;
+    readonly methodName: TwoArgumentMethodName;
+    readonly strictness: boolean;
+};
+type ConstantAssertion = OneArgumentAssertion | TwoArgumentAssertion;
 
 const COVERED_METHOD_NAMES: ReadonlySet<string> = new Set([
     ...ONE_ARGUMENT_METHOD_NAMES,
@@ -257,20 +272,20 @@ function getOneArgumentAssertionArguments(
     methodName: OneArgumentMethodName,
     strictness: boolean,
     callArguments: readonly TSESTree.CallExpressionArgument[]
-): ConstantExpressionArguments | undefined {
+): OneArgumentAssertion | undefined {
     const argument = getSingleExpressionArgument(callArguments);
     if (argument === undefined) {
         return undefined;
     }
     const value = getConstantValue(argument);
-    return value === NOT_EVALUATABLE ? undefined : { methodName, strictness, values: [ value ] };
+    return value === NOT_EVALUATABLE ? undefined : { arity: 'one', methodName, strictness, value };
 }
 
 function getTwoArgumentAssertionArguments(
     methodName: TwoArgumentMethodName,
     strictness: boolean,
     callArguments: readonly TSESTree.CallExpressionArgument[]
-): ConstantExpressionArguments | undefined {
+): TwoArgumentAssertion | undefined {
     const argumentsPair = getTwoExpressionArguments(callArguments);
     if (argumentsPair === undefined) {
         return undefined;
@@ -279,14 +294,14 @@ function getTwoArgumentAssertionArguments(
     const secondValue = getConstantValue(argumentsPair.secondArgument);
     return firstValue === NOT_EVALUATABLE || secondValue === NOT_EVALUATABLE
         ? undefined
-        : { methodName, strictness, values: [ firstValue, secondValue ] };
+        : { actual: firstValue, arity: 'two', expected: secondValue, methodName, strictness };
 }
 
 function getAssertionArguments(
     methodName: CoveredMethodName,
     strictness: boolean,
     callArguments: readonly TSESTree.CallExpressionArgument[]
-): ConstantExpressionArguments | undefined {
+): ConstantAssertion | undefined {
     return isOneArgumentMethodName(methodName)
         ? getOneArgumentAssertionArguments(methodName, strictness, callArguments)
         : getTwoArgumentAssertionArguments(methodName, strictness, callArguments);
@@ -296,15 +311,32 @@ function getRuntimeAssert(strictness: boolean): RuntimeAssertModule {
     return strictness ? STRICT_ASSERT : LOOSE_ASSERT;
 }
 
-function assertionAlwaysPasses(assertionArguments: Readonly<ConstantExpressionArguments>): boolean {
-    const runtimeAssert = getRuntimeAssert(assertionArguments.strictness);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the rule only admits names from CoveredMethodName
-    const assertionMethod = runtimeAssert[assertionArguments.methodName] as (
-        ...values: readonly ConstantValue[]
-    ) => void;
-    try {
-        assertionMethod(...assertionArguments.values);
+function runTwoArgumentAssertion(runtimeAssert: RuntimeAssertModule, assertion: TwoArgumentAssertion): boolean {
+    const { actual, expected, methodName } = assertion;
+    if (methodName === 'match' || methodName === 'doesNotMatch') {
+        if (typeof actual !== 'string' || !types.isRegExp(expected)) {
+            return false;
+        }
+        runtimeAssert[methodName](actual, expected);
+    } else {
+        runtimeAssert[methodName](actual, expected);
+    }
+    return true;
+}
+
+function runAssertion(runtimeAssert: RuntimeAssertModule, assertion: ConstantAssertion): boolean {
+    if (assertion.arity === 'one') {
+        runtimeAssert[assertion.methodName](assertion.value);
         return true;
+    }
+
+    return runTwoArgumentAssertion(runtimeAssert, assertion);
+}
+
+function assertionAlwaysPasses(assertion: ConstantAssertion): boolean {
+    const runtimeAssert = getRuntimeAssert(assertion.strictness);
+    try {
+        return runAssertion(runtimeAssert, assertion);
     } catch {
         return false;
     }
