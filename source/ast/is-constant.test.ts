@@ -2,9 +2,9 @@ import assert from 'node:assert';
 import { suite, test } from 'mocha';
 import type { Rule } from 'eslint';
 import type { TSESTree } from '@typescript-eslint/utils';
-import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
-import { isConstant } from '../../source/ast/is-constant.ts';
-import { expectNoLintFailure, runProbeRule } from '../helpers/linter-runner.ts';
+import templateExpressions from '../test-support/template-expressions.json' with { type: 'json' };
+import { expectNoLintFailure, runProbeRule } from '../test-support/linter-runner.ts';
+import { isConstant } from './is-constant.ts';
 
 function evaluate(expressionSource: string): boolean {
     const observations: boolean[] = [];

@@ -1,7 +1,7 @@
 {
-    "require": "./test/mocha-global-setup.js",
+    "require": "./source/test-support/mocha-global-setup.js",
     "extension": ["ts"],
-    "spec": "test/**/*.test.ts",
+    "spec": "source/**/*.test.ts",
     "ui": "tdd",
     "reporter": "dot"
 }

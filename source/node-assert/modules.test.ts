@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { suite, test } from 'mocha';
-import { ASSERT_MODULES, isAssertModuleSpecifier } from '../../source/node-assert/modules.ts';
+import { ASSERT_MODULES, isAssertModuleSpecifier } from './modules.ts';
 
 const NUMERIC_NON_STRING = 42;
 
