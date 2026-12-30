@@ -61,9 +61,9 @@ const matcherKindDescriptionByKind: Readonly<Record<MatcherKind, string>> = {
 const pairMatcherCount = 2;
 const singleMatcherCount = 1;
 
-export const allowedMatcherKinds: readonly MatcherKind[] = [ 'object', 'constructor', 'validation-function', 'regex' ];
+const allowedMatcherKinds: readonly MatcherKind[] = [ 'object', 'constructor', 'validation-function', 'regex' ];
 export const defaultAllowedMatchers: ReadonlySet<MatcherKind> = new Set(allowedMatcherKinds);
-export const trackedAssertionMethodNames: ReadonlySet<string> = new Set([ 'throws', 'rejects' ]);
+const trackedAssertionMethodNames: ReadonlySet<string> = new Set([ 'throws', 'rejects' ]);
 
 export function isTrackedAssertionMethodName(methodName: string): boolean {
     return trackedAssertionMethodNames.has(methodName);

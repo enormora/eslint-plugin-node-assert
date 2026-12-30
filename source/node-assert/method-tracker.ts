@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, ASTUtils, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
 
 export const NOT_ASSERT_MODULE: unique symbol = Symbol('not-assert-module');
-export type NotAssertModule = typeof NOT_ASSERT_MODULE;
+type NotAssertModule = typeof NOT_ASSERT_MODULE;
 
 export type AssertBindingTrackerOptions<TMeta> = {
     readonly isAssertMethod: (methodName: string) => boolean;
