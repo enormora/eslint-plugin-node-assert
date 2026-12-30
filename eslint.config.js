@@ -45,7 +45,7 @@ export default [
         }
     },
     {
-        files: [ 'eslint.config.js', 'source/entry-point.ts' ],
+        files: [ 'eslint.config.js', 'source/entry-point.ts', 'tool-configurations/*.config.js' ],
         rules: {
             'import/no-default-export': 'off'
         }
