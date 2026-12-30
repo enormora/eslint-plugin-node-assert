@@ -30,11 +30,12 @@ export default [
     },
     {
         ...mochaNodeAssertConfig,
-        files: [ 'test/**/*.test.ts' ]
+        files: [ '**/*.test.ts' ]
     },
     {
         ...eslintPluginConfig,
         files: [ 'source/rules/**/*.ts' ],
+        ignores: [ '**/*.test.ts' ],
         rules: {
             ...eslintPluginConfig.rules,
             // Blocked by @typescript-eslint/utils: RuleCreator's RuleMetaData does not type `meta.languages`
@@ -70,7 +71,7 @@ export default [
         files: [
             'source/rules/require-error-matcher-support.ts',
             'source/rules/require-valid-error-validator-return.ts',
-            'test/node-assert/method-tracker.test.ts'
+            'source/node-assert/method-tracker.test.ts'
         ],
         rules: {
             '@stylistic/indent': 'off',

@@ -1,9 +1,4 @@
 {
-    "extends": "../tsconfig.base.json",
-    "compilerOptions": {
-        "tsBuildInfoFile": "../target/buildcache/source.tsbuildinfo",
-        "outDir": "../target/build/source",
-        "rootDir": "."
-    },
-    "include": ["./**/*.ts"]
+    "files": [],
+    "references": [{ "path": "./tsconfig.sources.json" }, { "path": "./tsconfig.unit-tests.json" }]
 }

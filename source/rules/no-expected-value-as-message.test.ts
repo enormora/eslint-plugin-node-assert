@@ -1,6 +1,6 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
-import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
-import { noExpectedValueAsMessageRule } from '../../source/rules/no-expected-value-as-message.ts';
+import templateExpressions from '../test-support/template-expressions.json' with { type: 'json' };
+import { noExpectedValueAsMessageRule } from './no-expected-value-as-message.ts';
 
 const ruleTester = new RuleTester();
 

@@ -1,6 +1,6 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
-import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
-import { requireCustomMessageRule } from '../../source/rules/require-custom-message.ts';
+import templateExpressions from '../test-support/template-expressions.json' with { type: 'json' };
+import { requireCustomMessageRule } from './require-custom-message.ts';
 
 const ruleTester = new RuleTester();
 

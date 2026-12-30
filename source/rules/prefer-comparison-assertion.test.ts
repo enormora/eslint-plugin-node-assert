@@ -1,5 +1,5 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
-import { preferComparisonAssertionRule } from '../../source/rules/prefer-comparison-assertion.ts';
+import { preferComparisonAssertionRule } from './prefer-comparison-assertion.ts';
 
 const ruleTester = new RuleTester();
 

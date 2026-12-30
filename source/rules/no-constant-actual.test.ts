@@ -1,6 +1,6 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
-import templateExpressions from '../fixtures/template-expressions.json' with { type: 'json' };
-import { noConstantActualRule } from '../../source/rules/no-constant-actual.ts';
+import templateExpressions from '../test-support/template-expressions.json' with { type: 'json' };
+import { noConstantActualRule } from './no-constant-actual.ts';
 
 const ruleTester = new RuleTester();
 
