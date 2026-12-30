@@ -1,4 +1,5 @@
-import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
+import { replaceMemberName } from '../ast/replace-member-name.ts';
 import { createAssertBindingTracker, NOT_ASSERT_MODULE } from '../node-assert/method-tracker.ts';
 import { isAssertModuleSpecifier } from '../node-assert/modules.ts';
 import { createRule } from './create-rule.ts';
@@ -39,38 +40,6 @@ function getEqualityArguments(args: readonly TSESTree.CallExpressionArgument[]):
 
 function isObjectOrArrayLiteral(node: Readonly<TSESTree.Node>): boolean {
     return node.type === AST_NODE_TYPES.ObjectExpression || node.type === AST_NODE_TYPES.ArrayExpression;
-}
-
-/* eslint-disable complexity -- explicit guarded branches per autofix shape make this clearer than splitting */
-function buildPropertyReplacementFix(
-    callee: Readonly<TSESTree.MemberExpression>,
-    deepMethodName: string
-): TSESLint.ReportFixFunction | null {
-    const { property } = callee;
-    if (property.type === AST_NODE_TYPES.Identifier && !callee.computed) {
-        return function (fixer) {
-            return fixer.replaceText(property, deepMethodName);
-        };
-    }
-    if (property.type === AST_NODE_TYPES.Literal && typeof property.value === 'string') {
-        return function (fixer) {
-            return fixer.replaceText(property, `'${deepMethodName}'`);
-        };
-    }
-    if (property.type === AST_NODE_TYPES.TemplateLiteral && property.expressions.length === 0) {
-        return function (fixer) {
-            return fixer.replaceText(property, `\`${deepMethodName}\``);
-        };
-    }
-    return null;
-}
-/* eslint-enable complexity -- re-enable for the rest of the file */
-
-function buildFix(callee: Readonly<TSESTree.Expression>, deepMethodName: string): TSESLint.ReportFixFunction | null {
-    if (callee.type !== AST_NODE_TYPES.MemberExpression) {
-        return null;
-    }
-    return buildPropertyReplacementFix(callee, deepMethodName);
 }
 
 function comparesObjectOrArrayLiteral(node: Readonly<TSESTree.CallExpression>): boolean {
@@ -117,7 +86,7 @@ export const preferDeepEqualityRule = createRule({
                 messageId: 'prefer-deep-equality',
                 node,
                 data: { shallowMethodName, deepMethodName },
-                fix: buildFix(node.callee, deepMethodName)
+                fix: replaceMemberName(node.callee, deepMethodName)
             });
         }
 
