@@ -36,8 +36,10 @@ type TrackerState<TMeta> = {
     readonly options: AssertBindingTrackerOptions<TMeta>;
 };
 
+type DestructuredProperty = Readonly<TSESTree.ObjectPattern['properties'][number]>;
+
 function getDestructuredAssignment(
-    property: Readonly<TSESTree.ObjectLiteralElement | TSESTree.RestElement>
+    property: DestructuredProperty
 ): { readonly localName: string; readonly propertyName: string; } | undefined {
     if (property.type !== AST_NODE_TYPES.Property || property.computed) {
         return undefined;
@@ -67,7 +69,7 @@ function applyKnownProperty<TMeta>(
 
 function applyDestructuredProperty<TMeta>(
     state: TrackerState<TMeta>,
-    property: Readonly<TSESTree.ObjectLiteralElement | TSESTree.RestElement>,
+    property: DestructuredProperty,
     sourceMeta: TMeta
 ): void {
     const assignment = getDestructuredAssignment(property);
