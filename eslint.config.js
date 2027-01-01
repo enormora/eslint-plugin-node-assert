@@ -1,7 +1,7 @@
 import { baseConfig } from '@enormora/eslint-config-base';
 import { createEslintPluginConfig } from '@enormora/eslint-config-eslint-plugin';
 import { mochaNodeAssertConfig } from '@enormora/eslint-config-mocha-node-assert';
-import { nodeConfig, nodeEntryPointFileConfig } from '@enormora/eslint-config-node';
+import { nodeConfig, nodeConfigFileConfig, nodeEntryPointFileConfig } from '@enormora/eslint-config-node';
 import { typescriptConfig } from '@enormora/eslint-config-typescript';
 
 const codeFilePatterns = [ '**/*.{js,ts}' ];
@@ -45,7 +45,11 @@ export default [
         }
     },
     {
-        files: [ 'eslint.config.js', 'source/entry-point.ts', 'tool-configurations/*.config.js' ],
+        ...nodeConfigFileConfig,
+        files: [ 'eslint.config.js', 'packtory.config.js', 'tool-configurations/*.config.js' ]
+    },
+    {
+        files: [ 'source/entry-point.ts' ],
         rules: {
             'import/no-default-export': 'off'
         }
