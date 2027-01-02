@@ -1,3 +1,19 @@
+## @enormora/eslint-plugin-node-assert 0.0.9 (January 2, 2027)
+
+### Dependency Upgrades
+
+* Update ESLint presets and remove rule and fixture suppressions ([#817](https://github.com/enormora/eslint-plugin-node-assert/pull/817))
+* Update @typescript-eslint/utils to 8.79.0
+
+### Code Refactoring
+
+* Simplify assert import checks, member autofixes, and assertion grouping ([#823](https://github.com/enormora/eslint-plugin-node-assert/pull/823))
+* Remove suppressions from plugin registration and no-useless-assertion ([#822](https://github.com/enormora/eslint-plugin-node-assert/pull/822))
+
+### Build-Related
+
+* Move tests next to their sources and extend static analysis ([#824](https://github.com/enormora/eslint-plugin-node-assert/pull/824))
+
 ## @enormora/eslint-plugin-node-assert 0.0.8 (November 17, 2026)
 
 ### Bug Fixes
